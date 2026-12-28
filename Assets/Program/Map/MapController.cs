@@ -114,7 +114,9 @@ public class MapController : MonoBehaviour
         ArchetypeTileRoot = entityManager.CreateArchetype(
             typeof(LocalTransform),
             typeof(LocalToWorld),
-            typeof(LinkedEntityGroup)
+            typeof(LinkedEntityGroup),
+            typeof(PhysicsCollider),
+            typeof(PhysicsWorldIndex)
             );
 
         ArchetypeTileMesh = entityManager.CreateArchetype(
@@ -129,9 +131,7 @@ public class MapController : MonoBehaviour
             typeof(RenderMeshArray),
             typeof(RenderFilterSettings),
             typeof(MaterialMeshInfo),
-            typeof(WorldRenderBounds),
-            typeof(PhysicsCollider),
-            typeof(PhysicsWorldIndex)
+            typeof(WorldRenderBounds)
             );
 
         // FX Archetypes
@@ -382,6 +382,12 @@ public class MapController : MonoBehaviour
             Entity tileRootEntity = entityManager.CreateEntity(ArchetypeTileRoot);
             entityManager.SetComponentData(tileRootEntity, tileMeshTransform);
 
+            // Setup collision components. The collider lives on the root, as it covers the whole tile.
+            if (mapTile.colliderID >= 0)
+                entityManager.SetComponentData(tileRootEntity, new PhysicsCollider { Value = mapData.CollisionMeshes[mapTile.colliderID] });
+            else
+                entityManager.RemoveComponent(tileRootEntity, new ComponentTypeSet(typeof(PhysicsCollider), typeof(PhysicsWorldIndex)));
+
             // Entity linking group allows us to tie the root to the meshes contained
             entityManager.GetBuffer<LinkedEntityGroup>(tileRootEntity).Add(tileRootEntity);
 
@@ -399,10 +405,6 @@ public class MapController : MonoBehaviour
                 entityManager.SetSharedComponentManaged(meshEntity, tileMeshData);
                 entityManager.SetSharedComponent(meshEntity, tileEntityRenderFilterSettings);
                 entityManager.SetComponentData(meshEntity, MaterialMeshInfo.FromRenderMeshArrayIndices(mapTile.materialIDs[j], mapTile.meshID, (ushort)j));
-
-                // Setup collision components 
-                if (mapTile.colliderID >= 0)
-                    entityManager.SetComponentData(meshEntity, new PhysicsCollider { Value = mapData.CollisionMeshes[mapTile.colliderID] });
 
                 // Add the child to the root's LinkedEntityGroup so it gets culled together
                 entityManager.GetBuffer<LinkedEntityGroup>(tileRootEntity).Add(meshEntity);
