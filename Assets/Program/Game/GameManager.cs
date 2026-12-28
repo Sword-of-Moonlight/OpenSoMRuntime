@@ -14,6 +14,7 @@ public class GameManager : MonoBehaviour
     [field: SerializeField] public SoMProjectData ProjectData { get; private set; }
     [field: SerializeField] public SoMLevelCurve LevelCurve { get; private set; }
     [field: SerializeField] public RenderingStyle RenderStyle { get; private set; }
+    [field: SerializeField] public SoMTweaks Tweaks { get; private set; }
 
     [field: SerializeField] public SomObjectRegistry ObjectRegistry { get; private set; }
     [field: SerializeField] public SomItemRegistery ItemRegistry { get; private set; }
