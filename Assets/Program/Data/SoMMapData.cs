@@ -140,7 +140,11 @@ public class SoMMapData : ScriptableObject
         int tileX = Mathf.FloorToInt((1F + X) / 2F);
         int tileZ = Mathf.FloorToInt((1F + Z) / 2F);
 
-        return WorldTiles[(100 * tileX) + tileZ].elevation;
+        // Outside of the map there should be no elevation
+        if (tileX < 0 || tileZ < 0 || tileX >= WorldWidth || tileZ >= WorldHeight)
+            return 0F;
+
+        return WorldTiles[(tileZ * WorldWidth) + tileX].elevation;
     }
 
     /// <summary>
