@@ -3,12 +3,11 @@ using UnityEngine.Rendering;
 using System.Runtime.InteropServices;
 using System;
 using System.Collections.Generic;
-using System.IO;
 
 public class ModelResource : BaseResource<Mesh>
 {
     /// <summary>
-    /// Static mesh vertex format (32 Bytes)
+    /// Static mesh vertex format (28 Bytes)
     /// </summary>
     public readonly static VertexAttributeDescriptor[] StaticVertexFormat = new VertexAttributeDescriptor[]
     {
@@ -16,6 +15,20 @@ public class ModelResource : BaseResource<Mesh>
         new VertexAttributeDescriptor { attribute = VertexAttribute.Normal,    format = VertexAttributeFormat.UInt32,  dimension = 1, stream = 0 },
         new VertexAttributeDescriptor { attribute = VertexAttribute.Color,     format = VertexAttributeFormat.UInt8,   dimension = 4, stream = 0 },
         new VertexAttributeDescriptor { attribute = VertexAttribute.TexCoord0, format = VertexAttributeFormat.Float32, dimension = 2, stream = 0 },
+    };
+
+    /// <summary>
+    /// Animated mesh vertex format (48 Bytes)
+    /// </summary>
+    public readonly static VertexAttributeDescriptor[] AnimatedVertexFormat = new VertexAttributeDescriptor[]
+    {
+        new VertexAttributeDescriptor { attribute = VertexAttribute.Position,     format = VertexAttributeFormat.Float32, dimension = 3, stream = 0 },  // Vertex Frame 1
+        new VertexAttributeDescriptor { attribute = VertexAttribute.Normal,       format = VertexAttributeFormat.UInt32,  dimension = 1, stream = 0 },
+        new VertexAttributeDescriptor { attribute = VertexAttribute.Position,     format = VertexAttributeFormat.Float32, dimension = 3, stream = 1 },  // Vertex Frame 2
+        new VertexAttributeDescriptor { attribute = VertexAttribute.Normal,       format = VertexAttributeFormat.UInt32,  dimension = 1, stream = 1 },
+        new VertexAttributeDescriptor { attribute = VertexAttribute.Color,        format = VertexAttributeFormat.UInt8,   dimension = 4, stream = 2 },  // Shared Frame Data
+        new VertexAttributeDescriptor { attribute = VertexAttribute.TexCoord0,    format = VertexAttributeFormat.Float32, dimension = 2, stream = 2 },
+        new VertexAttributeDescriptor { attribute = VertexAttribute.BlendIndices, format = VertexAttributeFormat.UInt32,  dimension = 1, stream = 2 }   // Object-Joint ID
     };
 
     /// <summary>Default materials. Not avaliable if "CreateDefaultMaterials" is set to false when loading.</summary>
