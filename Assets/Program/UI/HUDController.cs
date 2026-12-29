@@ -1,7 +1,21 @@
 using UnityEngine;
 using UnityEngine.UI;
+
+using System.Collections.Generic;
+
+using TMPro;
+using DG.Tweening;
+
 public class HUDController : MonoBehaviour
 {
+    [Header("Configuration (Message Queue)")]
+    [SerializeField] float messageQueueAnimTimeIn   = 0.5F;
+    [SerializeField] float messageQueueAnimTimeOut  = 0.5F;
+    [SerializeField] float messageQueueAnimTimeHold = 1F;
+
+    MessageQueueState messageQueueState = MessageQueueState.NoMessage;
+    Queue<string> messageQueue = new Queue<string>();
+
     [Header("References (External)")]
     [SerializeField] SoMMenuAssets menuAssets;
 
@@ -24,6 +38,9 @@ public class HUDController : MonoBehaviour
     [SerializeField] Image[] gaugeHPTickerImages;
     [SerializeField] Image[] gaugeMPTicketImages;
 
+    [SerializeField] TextMeshProUGUI notificationMessageField;
+
+
     /// <summary>
     /// Enable the HUD
     /// </summary>
@@ -39,6 +56,12 @@ public class HUDController : MonoBehaviour
     {
         gameObject.SetActive(false);
     }
+
+    /// <summary>
+    /// Queue a message for display
+    /// </summary>
+    public void QueueMessage(string messageText) =>
+        messageQueue.Enqueue(messageText);
 
     /// <summary>
     /// MonoBehaviour Implementation.<br/>
@@ -87,7 +110,44 @@ public class HUDController : MonoBehaviour
     /// </summary>
     void FixedUpdate()
     {
-        // Bar pulses
+        /**
+         * Message Queue
+        **/
+        switch (messageQueueState)
+        {
+            case MessageQueueState.NoMessage:
+                if (messageQueue.Count > 0)
+                {
+                    // Dequeue a message for display
+                    notificationMessageField.text = messageQueue.Dequeue();
+
+                    // Set initial field state
+                    notificationMessageField.color = new Color(1F, 1F, 1F, 0F);
+
+                    // Set state to fade in...
+                    messageQueueState = MessageQueueState.FadeIn;
+                }
+                break;
+
+            case MessageQueueState.FadeIn:
+                notificationMessageField.DOFade(1F, messageQueueAnimTimeIn).OnComplete(() => messageQueueState = MessageQueueState.Hold);
+                messageQueueState = MessageQueueState.FadeInWait;
+                break;
+
+            case MessageQueueState.Hold:
+                DOVirtual.DelayedCall(messageQueueAnimTimeHold, () => messageQueueState = MessageQueueState.FadeOut);
+                messageQueueState = MessageQueueState.HoldWait;
+                break;
+
+            case MessageQueueState.FadeOut:
+                notificationMessageField.DOFade(0F, messageQueueAnimTimeOut).OnComplete(() => messageQueueState = MessageQueueState.NoMessage);
+                messageQueueState = MessageQueueState.FadeOutWait;
+                break;    
+        }
+
+        /**
+         * Bar Pulsing (broken...)
+        **/
         float pulseBaseTime = ((Time.time * 4F) % (2F * Mathf.PI));
         float pulsePowerMod = 0F;
         float pulseFocusMod = (Mathf.PI * 0.5F);
