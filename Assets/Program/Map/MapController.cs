@@ -601,6 +601,9 @@ public class MapController : MonoBehaviour
     /// <summary>
     /// Sets up map music
     /// </summary>
-    void SetupMapMusic() =>
-        MusicManager.Instance.Play(mapData.MusicFileName, true);
+    void SetupMapMusic()
+    {
+        if (!string.IsNullOrEmpty(mapData.MusicFileName))
+            MusicManager.Instance.Play(mapData.MusicFileName, true);
+    }
 }
