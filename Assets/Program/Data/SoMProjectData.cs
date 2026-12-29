@@ -209,11 +209,11 @@ SoMSequence LoadLegacySequence(FileInputStream fis, string slideshowFileName)
                 break;
 
             case SoMSequenceMode.Video:
-                sequenceFile = $"\\DATA\\MOVIE\\{sequenceFile}";
+                sequenceFile = $"DATA\\MOVIE\\{sequenceFile}";
                 break;
 
             case SoMSequenceMode.SlideShow:
-                sequenceFile = $"\\PARAM\\{slideshowFileName}";
+                sequenceFile = $"PARAM\\{slideshowFileName}";
                 break;
         }
 

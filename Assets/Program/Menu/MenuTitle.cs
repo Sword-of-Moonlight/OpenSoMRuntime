@@ -32,7 +32,7 @@ public class MenuTitle : MenuBase
     public override void Initialize()
     {
         // Load the title background
-        if (ResourceManager.Find($"\\DATA\\PICTURE\\{GameManager.Instance.ProjectData.titleBackgroundFile}", out string backgroundFile))
+        if (ResourceManager.Find($"DATA\\PICTURE\\{GameManager.Instance.ProjectData.titleBackgroundFile}", out string backgroundFile))
         {
             // Attempt to load the background image and assign it to the background renderer
             try
