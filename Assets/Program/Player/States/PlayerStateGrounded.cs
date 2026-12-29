@@ -2,37 +2,12 @@ using UnityEngine;
 
 public class PlayerStateGrounded : BaseState<PlayerState>
 {
-    /// <summary>State Name</summary>
     public override string Name => "Grounded";
 
-    public override void OnEnter()
-    {
-        // Lock mouse cursor for first-person control
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible   = false;
-
-        base.OnEnter();
-    }
-
-    /// <summary>
-    /// State Tick.<br/>
-    /// </summary>
     public override void OnTick()
     {
         // Grab the player controller from the state machine context
         PlayerController controller = (StateMachine as PlayerStateMachine).Context;
-
-        /**
-         * Grounded-Airborne Check
-         * Disabled for now because no real movement code is implemented, and I want most of it in grounded...
-        **/
-        /**
-        if (!controller.IsGrounded)
-        {
-            StateMachine.SwitchState(PlayerState.Airborne);
-            return;
-        }
-        **/
 
         /**
          * Looking
@@ -45,7 +20,19 @@ public class PlayerStateGrounded : BaseState<PlayerState>
         Vector2 input = controller.ReadMoveInput();
         float speed   = controller.ReadDashInput() ? controller.DashSpeed : controller.WalkSpeed;
 
-        controller.Move(input, speed);
+        Vector3 position     = controller.transform.position;
+        Vector3 displacement = controller.CalculateHorizontalDisplacement(input, speed);
+
+        if (controller.IsGrounded && controller.IsWalkable(controller.GroundNormal))
+            displacement = Vector3.ProjectOnPlane(displacement, controller.GroundNormal).normalized * displacement.magnitude;
+
+        position = controller.SlideMove(position, displacement, true);
+
+        controller.IsGrounded = controller.SnapToGround(ref position);
+        controller.transform.position = position;
+
+        if (!controller.IsGrounded)
+            StateMachine.SwitchState(PlayerState.Airborne);
 
         base.OnTick();
     }
