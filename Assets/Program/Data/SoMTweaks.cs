@@ -12,7 +12,4 @@ public class SoMTweaks : ScriptableObject
 
     [field: Tooltip("Set for smooth step effect when raising elevation (vanilla: false)")]
     [field: SerializeField] public bool DoSmoothStepping { get; private set; } = false;
-
-    [field: Tooltip("Set to use sliding for steep slopes instead of blocking (vanilla: false)")]
-    [field: SerializeField] public bool DoSlidingSlopes { get; private set; } = false;
 }
