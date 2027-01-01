@@ -44,24 +44,6 @@ public abstract class ButtonListItem : Selectable, ISubmitHandler, IPointerClick
         // Select this item in the list
         List.Select(this);
     }
-        
-    /// <summary>
-    /// Event System Callback.<br/>
-    /// Called when the object is selected in the event system
-    /// </summary>
-    public override void OnSelect(BaseEventData eventData)
-    {
-        base.OnSelect(eventData);
-    }
-
-    /// <summary>
-    /// Event System Callback.<br/>
-    /// Called when the object is unselected in the event system
-    /// </summary>
-    public override void OnDeselect(BaseEventData eventData)
-    {
-        base.OnDeselect(eventData);
-    }
 
     /// <summary>
     /// Event System Callback.<br/>
@@ -73,7 +55,6 @@ public abstract class ButtonListItem : Selectable, ISubmitHandler, IPointerClick
 
         eventData.Use();
     }
-
 
     /// <summary>
     /// Event System Callback.<br/>

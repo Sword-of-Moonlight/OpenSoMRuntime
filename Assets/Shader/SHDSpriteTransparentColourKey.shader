@@ -1,4 +1,4 @@
-Shader "OpenSoM/Sprite (Transparent, Colour Key)"
+Shader "OpenSoM/Sprites/Old/Sprite (Transparent, Colour Key)"
 {
     Properties
     {
