@@ -150,10 +150,10 @@ public class HUDController : MonoBehaviour
         **/
         float pulseBaseTime = ((Time.time * 4F) % (2F * Mathf.PI));
         float pulsePowerMod = 0F;
-        float pulseFocusMod = (Mathf.PI * 0.5F);
+        float pulseFocusMod = (Mathf.PI * 0.375F);
 
-        gaugePowerBarImage.color = new Color(1, 1, 1, 0.375F + (Mathf.Cos(pulseBaseTime + pulsePowerMod) * 0.625F));
-        gaugeFocusBarImage.color = new Color(1, 1, 1, 0.375F + (Mathf.Cos(pulseBaseTime + pulseFocusMod) * 0.625F));
+        gaugePowerBarImage.color = new Color(1, 1, 1, 0.75F + (Mathf.Cos(pulseBaseTime + pulsePowerMod) * 0.25F));
+        gaugeFocusBarImage.color = new Color(1, 1, 1, 0.75F + (Mathf.Cos(pulseBaseTime + pulseFocusMod) * 0.25F));
     }
 
     void SetTickerNumber(Image[] images, int number)
