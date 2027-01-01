@@ -1,5 +1,6 @@
 ﻿using DG.Tweening;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,7 +11,6 @@ using UnityEngine.InputSystem;
 public class GameManager : MonoBehaviour
 {
     [field: Header("References (External)")]
-    /// <summary>SoM Project Data</summary>
     [field: SerializeField] public SoMProjectData ProjectData { get; private set; }
     [field: SerializeField] public SoMLevelCurve LevelCurve { get; private set; }
     [field: SerializeField] public RenderingStyle RenderStyle { get; private set; }
@@ -41,8 +41,15 @@ public class GameManager : MonoBehaviour
     [field: SerializeField] public bool StartGameInstantly { get; private set; } = false;
     [field: SerializeField] public int ForceInitialMap { get; private set; } = -1;
 
-    [field: Header("Tweaks (TO-DO: Move to SO config)")]
-    [field: SerializeField] public bool BoostCameraZFarBehindFog = false;
+    /**
+     * Stealing this pause system from here...
+     * Many things may want to pause the game at the same time, we don't want them unpausing each other.
+     * https://www.reddit.com/r/UnityHelp/comments/1wt055k/question_about_pausing/
+    **/
+    readonly HashSet<object> pauseTokens = new HashSet<object>();
+
+    /// <summary>Returns <b>TRUE</b> when paused, and <b>FALSE</b> otherwise</summary>
+    public bool IsPaused => pauseTokens.Count > 0;
 
     /// <summary>Singleton Instance</summary>
     public static GameManager Instance { get; private set; }
@@ -87,9 +94,41 @@ public class GameManager : MonoBehaviour
     /// <summary>
     /// MonoBehaviour Implementation.<br/>
     /// </summary>
-    void FixedUpdate()
+    void Update()
     {
         StateMachine.Tick();
+    }
+
+    /// <summary>
+    /// Pause the game with a specific token
+    /// </summary>
+    public void Pause(object token)
+    {
+        // If the token is null we can exit early.
+        if (token == null)
+            return;
+
+        // Apply pause, then store the pause token...
+        if (pauseTokens.Count == 0)
+            Time.timeScale = 0F;
+
+        pauseTokens.Add(token);
+    }
+
+    /// <summary>
+    /// Unpause the game, and release the pause token
+    /// </summary>
+    public void Resume(object token)
+    {
+        // If the token is null, or doesn't exist in the pause tokens hash set we can exit early.
+        if (token == null || !pauseTokens.Contains(token))
+            return;
+
+        // Remove the pause token, then reset time scale.
+        pauseTokens.Remove(token);
+
+        if (pauseTokens.Count == 0)
+            Time.timeScale = 1F;
     }
 
     /// <summary>
@@ -156,11 +195,14 @@ public class GameManager : MonoBehaviour
         if (ForceInitialMap >= 0)
             ProjectData.initialMap = (byte)(ForceInitialMap & 0x3F);
 
-        // Initialize Game Components
+        // Initialise Menus...
         MenuManager.Initialize();
+        MenuManager.HUD.Disable();
+
+        // Initialise Player....
         PlayerController.Initialize(ProjectData);
 
-        // Initialize Game Data
+        // Initialise Game Data...
         LevelCurve.Initialize();
 
         // Follow this for future SoM data implementations!.. (Remove this comment when refactor is complete)

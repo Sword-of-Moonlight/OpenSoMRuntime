@@ -308,7 +308,7 @@ public class MapController : MonoBehaviour
         playerCamera.nearClipPlane   = mapData.CameraZNear;
 
         // TO-DO: This needs moving to a tweaks config
-        if (GameManager.Instance.BoostCameraZFarBehindFog)
+        if (GameManager.Instance.Tweaks.DoDoubleCameraZFar)
             playerCamera.farClipPlane = mapData.CameraZFar * 2F;
         else
             playerCamera.farClipPlane = mapData.CameraZFar;
