@@ -216,7 +216,7 @@ public class SoMMenuAssets : ScriptableObject
 
             // Create sprite definitions of the texture
             FrameBorderSprite       = CreateFrameSprite(frameUnityTexture, new Vector2(0, 136),   new Vector2(120, 120), new Vector4(40, 40, 40, 40));
-            FrameThumbSprite        = CreateFrameSprite(frameUnityTexture, new Vector2(0, 176),   new Vector2(80, 80),   Vector4.zero);
+            FrameThumbSprite        = CreateFrameSprite(frameUnityTexture, new Vector2(160, 176), new Vector2(80, 80),   Vector4.zero);
             FrameArrowUpSprite      = CreateFrameSprite(frameUnityTexture, new Vector2(0, 96),    new Vector2(40, 40),   Vector4.zero);
             FrameArrowDownSprite    = CreateFrameSprite(frameUnityTexture, new Vector2(40, 96),   new Vector2(40, 40),   Vector4.zero);
             FrameArrowLeftSprite    = CreateFrameSprite(frameUnityTexture, new Vector2(80, 96),   new Vector2(40, 40),   Vector4.zero);

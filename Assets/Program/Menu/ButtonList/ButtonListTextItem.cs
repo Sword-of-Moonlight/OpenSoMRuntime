@@ -11,6 +11,7 @@ public class ButtonListTextItem : ButtonListItem
     [Header("References (Internal)")]
     [SerializeField] Image backgroundImage;
     [SerializeField] Image frameImage;
+    [SerializeField] Image thumbImage;
     [SerializeField] TextMeshProUGUI labelField;
     [SerializeField] Animator animator;
 
@@ -33,6 +34,9 @@ public class ButtonListTextItem : ButtonListItem
         // Skinning
         frameImage.sprite      = MenuAssets.FrameBorderSprite;
         backgroundImage.sprite = MenuAssets.FrameBackgroundInactive;
+        
+        if (thumbImage != null && MenuAssets.FrameThumbSprite != null)
+            thumbImage.sprite = MenuAssets.FrameThumbSprite;
 
         animator.Play("Idle");
 
