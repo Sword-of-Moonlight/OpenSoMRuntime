@@ -50,6 +50,10 @@ public class GameStateSequence : BaseState<GameState>
 
     public override void OnExit()
     {
+        // There is nothing to do here if we are exiting early in OnEnter, so use the same condition or we get a null reference exception.
+        if (GameManager.Instance.ProjectData.sequences[(int)sequenceType].mode == SoMSequenceMode.None)
+            return;
+
         // We use the exit override to unbind our events
         sequenceMenu.SequenceComplete -= OnSequenceCompleted;
 
