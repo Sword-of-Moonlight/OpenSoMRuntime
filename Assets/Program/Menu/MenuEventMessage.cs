@@ -10,6 +10,20 @@ public class MenuEventMessage : MenuBase
         base.Initialize();
     }
 
+    public override void Open()
+    {
+        GameManager.Instance.Pause(this);
+
+        base.Open();
+    }
+
+    public override void Close()
+    {
+        GameManager.Instance.Resume(this);
+
+        base.Close();
+    }
+
     public void SetText(string text) =>
         textField.SetText(text);
 }

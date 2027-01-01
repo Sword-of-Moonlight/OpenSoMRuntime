@@ -110,7 +110,10 @@ public class GameManager : MonoBehaviour
 
         // Apply pause, then store the pause token...
         if (pauseTokens.Count == 0)
+        {
+            PlayerController.LockInput(token);
             Time.timeScale = 0F;
+        }         
 
         pauseTokens.Add(token);
     }
@@ -124,11 +127,14 @@ public class GameManager : MonoBehaviour
         if (token == null || !pauseTokens.Contains(token))
             return;
 
-        // Remove the pause token, then reset time scale.
+        // Remove the pause token, then remove pause.
         pauseTokens.Remove(token);
 
         if (pauseTokens.Count == 0)
+        {
+            PlayerController.UnlockInput(token);
             Time.timeScale = 1F;
+        }
     }
 
     /// <summary>

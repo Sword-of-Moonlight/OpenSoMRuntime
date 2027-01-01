@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -94,7 +96,6 @@ public class PlayerController : MonoBehaviour
     Vector3 cameraBaseLocalPosition = Vector3.zero;
     float cameraStepOffset = 0F;
 
-
     [field: Header("Configuration (Debug)")]
     [field: SerializeField] public bool ShowDebugGizmos { get; private set; } = true;
     [field: SerializeField] public Color GroundedColor { get; private set; } = Color.green;
@@ -104,6 +105,10 @@ public class PlayerController : MonoBehaviour
     [field: Header("References (Internal)")]
     [field: SerializeField] public Camera Camera { get; private set; } = null;
     [field: SerializeField] public PlayerStateMachine StateMachine { get; private set; } = null;
+    [field: SerializeField] public InputActionMap PlayerActionMap { get; private set; } = null;
+
+
+    readonly HashSet<object> inputLockTokens = new HashSet<object>();
 
 
     /**
@@ -112,6 +117,9 @@ public class PlayerController : MonoBehaviour
     public bool IsGrounded { get; set; } = false;
     public Vector3 GroundNormal { get; private set; } = Vector3.zero;
 
+    /// <summary>If anything is currently locking player input </summary>
+    public bool IsInputLocked => inputLockTokens.Count > 0;
+
     /// <summary>
     /// MonoBehaviour Implementation.<br/>
     /// </summary>
@@ -119,10 +127,13 @@ public class PlayerController : MonoBehaviour
     {
         StateMachine = new PlayerStateMachine(this);
 
+        // Grab our action map...
+        PlayerActionMap = GameManager.Instance.InputActions.FindActionMap("Player");
+
         // We'll also hook in here to grab our actions
-        lookAction = GameManager.Instance.InputActions.FindAction("Player/Look");
-        moveAction = GameManager.Instance.InputActions.FindAction("Player/Move");
-        dashAction = GameManager.Instance.InputActions.FindAction("Player/Dash");
+        lookAction = PlayerActionMap.FindAction("Look");
+        moveAction = PlayerActionMap.FindAction("Move");
+        dashAction = PlayerActionMap.FindAction("Dash");
 
         // Store where the camera sits, so we can offset it when smooth stepping
         cameraBaseLocalPosition = Camera.transform.localPosition;
@@ -200,6 +211,54 @@ public class PlayerController : MonoBehaviour
         WalkSpeed   = projectData.playerWalkSpeed;
         DashSpeed   = projectData.playerDashSpeed;
         DashEnabled = projectData.enableDash;
+    }
+
+    /// <summary>
+    /// Locks player input so it is not used.
+    /// </summary>
+    public void LockInput(object token)
+    {
+        if (token == null)
+            return;
+
+        if (inputLockTokens.Count == 0)
+        {
+            // Clear movement data...
+            lookInputTarget          = Vector2.zero;
+            lookInputCurrent         = Vector2.zero;
+            lookDampingVelocity      = Vector2.zero;
+            moveInputCurrent         = Vector2.zero;
+            moveInputDampingVelocity = Vector2.zero;
+            moveSpeedCurrent         = 0F;
+            moveSpeedDampingVelocity = 0F;
+
+            // Disable player input...
+            PlayerActionMap.Disable();
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible   = true;
+        }
+
+        inputLockTokens.Add(token);
+    }
+
+    /// <summary>
+    /// Unlock the player input
+    /// </summary>
+    public void UnlockInput(object token)
+    {
+        if (token == null || !inputLockTokens.Contains(token))
+            return;
+
+        if (inputLockTokens.Count > 0)
+        {
+            PlayerActionMap.Enable();
+
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        inputLockTokens.Remove(token);
     }
 
     /// <summary>

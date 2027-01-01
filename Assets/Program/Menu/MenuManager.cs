@@ -100,7 +100,7 @@ public class MenuManager : MonoBehaviour
         return null;
     }
 
-    public void CloseMenu()
+    public bool CloseMenu()
     {
         currentMenuObject.Close();
         currentMenuObject = null;
@@ -110,6 +110,9 @@ public class MenuManager : MonoBehaviour
             OpenMenu(menuHistory.Pop());
         else
             Logger.Info("Menu Stack Depleted...");
+
+        // return true if another menu was opened...
+        return menuHistory.Count > 0;
     }
 
     /// <summary>

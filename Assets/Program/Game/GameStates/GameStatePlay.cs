@@ -3,34 +3,38 @@ using UnityEngine.InputSystem;
 
 public class GameStatePlay : BaseState<GameState>
 {
+    public override string Name => "Play";
+
     public override void OnEnter()
     {
         // Enable HUD
         GameManager.Instance.MenuManager.HUD.Enable();
 
-        // Set time scale to 1
-        Time.timeScale = 1;
-
-        // We want to be able to load the in game menu from here.
-        InputAction openMenuAction = GameManager.Instance.InputActions.FindAction("UI/OpenMenu");
-        openMenuAction.performed += OnOpenMenuAction;
-        openMenuAction.Enable();
+        // Binding the menu action...
+        InputAction menuAction = GameManager.Instance.InputActions.FindAction("UI/Menu");
+        menuAction.performed  += OnMenuAction;
+        menuAction.Enable();
 
         base.OnEnter();
     }
 
+    public override void OnExit()
+    {
+        // We use the exit override to unbind our events
+        InputAction menuAction = GameManager.Instance.InputActions.FindAction("UI/Menu");
+        menuAction.performed  -= OnMenuAction;
+        menuAction = null;
+
+        base.OnExit();
+    }
+
     /// <summary>
     /// Input Event.<br/>
-    /// Called when performing the "OpenMenu" action.
+    /// Called when performing the "Menu" action.
     /// </summary>
-    void OnOpenMenuAction(InputAction.CallbackContext obj)
+    void OnMenuAction(InputAction.CallbackContext obj)
     {
-        // Self unbind this event...
-        InputAction openMenuAction = GameManager.Instance.InputActions.FindAction("UI/OpenMenu");
-        openMenuAction.performed -= OnOpenMenuAction;
-        openMenuAction.Disable();
-
-        // We now want to load up the in game menu, by transitioning to the menu state.
-        StateMachine.SwitchState(GameState.MenuInGame);
+        // Open up the in game menu...
+        GameManager.Instance.MenuManager.OpenMenu("InGame");
     }
 }

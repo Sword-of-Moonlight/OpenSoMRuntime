@@ -23,4 +23,11 @@ public class MenuInGame : MenuBase
 
         base.Initialize();
     }
+
+    public override void Open()
+    {
+        GameManager.Instance.StateMachine.SwitchState(GameState.MenuInGame);
+
+        base.Open();
+    }
 }
